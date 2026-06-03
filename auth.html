@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login / Register</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>🔐 Login / Register</h1>
+      <p class="sub">Local (server-less) auth. Browser me encrypted data store hota hai.</p>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Account</h2>
+        <div class="filters">
+          <button class="small-btn" type="button" id="goBack">← Back to Upload</button>
+        </div>
+      </div>
+
+      <div class="row-auth">
+        <div class="auth-col">
+          <h3 style="margin:0 0 12px 0;">Register</h3>
+          <label>Username</label>
+          <input id="regUser" type="text" placeholder="jaise: aryan" maxlength="30" />
+
+          <label>Password</label>
+          <input id="regPass" type="password" placeholder="password" maxlength="100" />
+
+          <button class="btn primary" type="button" id="registerBtn">Create account</button>
+        </div>
+
+        <div class="auth-col">
+          <h3 style="margin:0 0 12px 0;">Login</h3>
+          <label>Username</label>
+          <input id="loginUser" type="text" placeholder="jaise: aryan" maxlength="30" />
+
+          <label>Password</label>
+          <input id="loginPass" type="password" placeholder="password" maxlength="100" />
+
+          <button class="btn primary" type="button" id="loginBtn">Login</button>
+        </div>
+      </div>
+
+      <div id="message" class="message" role="status" aria-live="polite" style="margin-top:14px;"></div>
+
+      <div class="footer-note" style="margin-top:10px;">
+        
+      </div>
+    </section>
+  </div>
+
+  <script src="./auth.js"></script>
+</body>
+</html>
+

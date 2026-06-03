@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preview</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .preview-wrap{display:flex; flex-direction:column; gap:12px; max-width:1100px; margin:28px auto; padding:0 16px;}
+    .preview-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+    iframe{width:100%; height:70vh; border:1px solid var(--border); border-radius:14px; background:rgba(0,0,0,.12)}
+    .img-preview{max-width:100%; height:auto; border:1px solid var(--border); border-radius:14px; background:rgba(0,0,0,.12)}
+    .muted{color:var(--muted); font-size:12.5px}
+  </style>
+</head>
+<body>
+  <div class="preview-wrap">
+    <div class="preview-top">
+      <div>
+        <h2 style="margin:0">Preview</h2>
+        <div id="meta" class="muted"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" type="button" onclick="history.back()">← Back</button>
+        <button class="btn danger" type="button" id="deleteBtn">Delete</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+
+  <script src="./session.js"></script>
+  <script>
+    (() => {
+      const currentUser = window.__authSession?.requireLogin?.();
+      if (!currentUser) return;
+
+      const url = new URL(location.href);
+      const id = url.searchParams.get('id');
+      if (!id) {
+        document.getElementById('content').textContent = 'No preview id.';
+        return;
+      }
+
+      const content = document.getElementById('content');
+      const meta = document.getElementById('meta');
+      const token = localStorage.getItem('current_user_v1');
+
+      // Async ko andar rakha so await syntax error na aaye
+      (async () => {
+        let it = null;
+        try {
+          const r = await fetch('http://localhost:3000/api/files', {
+            headers: { Authorization: token },
+          });
+          const data = await r.json().catch(() => ({}));
+          if (r.ok && data?.ok && Array.isArray(data.files)) {
+            it = data.files.find(x => String(x.id) === String(id)) || null;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+
+        if (!it) {
+          content.textContent = 'File not found.';
+          return;
+        }
+
+        meta.textContent = `${it.name} • ${Math.ceil(it.size/1024)} KB • ${it.type || 'unknown'}`;
+
+        const mime = it.type || 'application/octet-stream';
+        const dataUrl = `data:${mime};base64,${it.dataBase64}`;
+
+        // Images -> img tag, PDFs -> iframe
+        if (mime.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.className = 'img-preview';
+          img.src = dataUrl;
+          content.appendChild(img);
+        } else if (mime === 'application/pdf') {
+          const iframe = document.createElement('iframe');
+          iframe.src = dataUrl;
+          content.appendChild(iframe);
+        } else {
+          // generic: show download link and embedded iframe attempt
+          const iframe = document.createElement('iframe');
+          iframe.src = dataUrl;
+          content.appendChild(iframe);
+
+          const fallback = document.createElement('div');
+          fallback.className = 'muted';
+          fallback.style.marginTop = '6px';
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = it.name;
+          a.textContent = 'Download to open this file.';
+          fallback.appendChild(a);
+          content.appendChild(fallback);
+        }
+
+        const delBtn = document.getElementById('deleteBtn');
+        delBtn.addEventListener('click', async () => {
+          if (!confirm(`Delete "${it.name}" ?`)) return;
+
+          const r = await fetch(`http://localhost:3000/api/files/${encodeURIComponent(it.id)}`, {
+            method: 'DELETE',
+            headers: { Authorization: token },
+          });
+          const data = await r.json().catch(() => ({}));
+
+          if (!r.ok || !data.ok) {
+            alert(data.error || 'Delete failed');
+            return;
+          }
+          window.location.href = './index.html';
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>
+

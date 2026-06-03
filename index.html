@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Document Upload / Download</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-row">
+        <div>
+          <h1>📄 Document Upload / Download</h1>
+        </div>
+        <button type="button" id="logoutBtnTop" class="btn" title="Logout">Logout</button>
+      </div>
+    </header>
+
+
+    <section class="panel">
+      <h2>Upload</h2>
+
+      <form id="uploadForm" class="upload-form">
+        <label class="dropzone" for="fileInput" aria-label="Upload area">
+          <div class="dz-inner">
+            <div class="dz-title">Drag & Drop</div>
+            <div class="dz-sub">ya file select karein</div>
+            <div class="dz-hint">(PDF, DOC, PPT, XLS, Images supported)</div>
+          </div>
+          <input id="fileInput" type="file" multiple hidden />
+        </label>
+
+        <div class="row">
+          <div class="field">
+            <label for="tagInput">Topic</label>
+            <input id="tagInput" type="text" placeholder="document name" maxlength="50" />
+          </div>
+
+          <div class="field">
+            <label for="storageLimit">Storage limit (GB)</label>
+            <input id="storageLimit" type="number" min="0.1" step="0.1" value="10" />
+            <small>LocalStorage me approx limit. Zyada file size ho to upload block hoga.</small>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <button type="button" id="uploadBtn" class="btn primary">Upload</button>
+
+          <button type="button" id="clearAllBtn" class="btn danger" title="All stored files delete">
+            Clear All
+          </button>
+
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Library</h2>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search filename / tag" />
+          <select id="sortSelect" aria-label="Sort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="nameAsc">Name A-Z</option>
+            <option value="nameDesc">Name Z-A</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table" aria-label="Uploaded files">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Tag</th>
+              <th>Size</th>
+              <th>Uploaded</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="filesTbody">
+            <!-- rows injected -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty" hidden>
+        <div class="empty-emoji">📂</div>
+        <div class="empty-title">Abhi koi file upload nahi hua</div>
+        <div class="empty-sub">Upload button use karein.</div>
+      </div>
+
+      <div class="footer-note">
+            </div>
+    </section>
+  </div>
+
+<script src="./session.js"></script>
+  <script>
+    // Strict auth guard for refresh:
+    // requireLogin() must run AFTER session.js loads, but BEFORE script.js renders.
+    try {
+      const u = window.__authSession?.requireLogin?.();
+      if (!u) window.location.href = './auth.html';
+    } catch (e) {
+      window.location.href = './auth.html';
+    }
+  </script>
+  <script src="./script.js"></script>
+</body>
+</html>
+
+
